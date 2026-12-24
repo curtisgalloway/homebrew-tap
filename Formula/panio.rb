@@ -90,15 +90,18 @@ class Panio < Formula
       # exe-relative lookup (../libexec/bin from the resolved binary).
       system "cargo", "install", *std_cargo_args(path: "cli")
 
+      # Helper sources moved from the repo root into helpers/ after v0.17.1.
+      # Accept both, so this works on either side of that change.
+      src = File.directory?("helpers") ? "helpers/" : ""
       helpers = %w[hdmicap serialcap netbootd cambrionix hidrig ch9329 shellyplug amt]
       helpers.each do |helper|
-        system "cargo", "install", *std_cargo_args(root: libexec, path: helper)
+        system "cargo", "install", *std_cargo_args(root: libexec, path: "#{src}#{helper}")
       end
 
       if OS.mac?
-        system "swiftc", "-O", "-o", libexec/"bin/visionocr", "ocr/visionocr.swift"
+        system "swiftc", "-O", "-o", libexec/"bin/visionocr", "#{src}ocr/visionocr.swift"
       else
-        (libexec/"bin").install "ocr/linuxocr"
+        (libexec/"bin").install "#{src}ocr/linuxocr"
       end
 
       # Bundled agent skills (`panio skill`): the CLI reads them from
